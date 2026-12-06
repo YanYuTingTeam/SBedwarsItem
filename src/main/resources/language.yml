@@ -1,0 +1,78 @@
+prefix: "&b&lSBI &f>> "
+
+command:
+  no-permission: "&c你没有权限使用这个指令"
+  reloaded: "&a配置已重新加载"
+  unknown-item: "&c没有这个道具: {item}"
+  given: "&a已给予 &f{player} &a道具 &f{item}"
+  player-not-found: "&c找不到玩家: {player}"
+  list-header: "&b当前可用道具:"
+  usage:
+    - "&f/sbwitem reload &7- 重新加载配置"
+    - "&f/sbwitem list &7- 查看可用道具"
+    - "&f/sbwitem give <玩家> <道具id> &7- 给玩家一个道具"
+
+message:
+  not-in-game: "&c你必须在游戏中才能使用这个道具"
+  only-own-team: "&c不能对自己队伍使用"
+  cooldown: "&c道具冷却中, 请 &e{seconds} &c秒后再用"
+  no-target: "&c没有找到目标"
+  used: "&a已使用 &f{item}"
+
+item:
+  arrow_blocker:
+    name: "&b弓箭格挡"
+    lore:
+      - "&7右键使用, 短时间内免疫箭矢伤害"
+  magnet_shoe:
+    name: "&b磁铁鞋"
+    lore:
+      - "&7右键使用, 自动吸引附近的资源"
+  protection_wall:
+    name: "&b保护墙"
+    lore:
+      - "&7右键使用, 在面前生成一道玻璃墙"
+  rescue_platform:
+    name: "&b救援平台"
+    lore:
+      - "&7右键使用, 在脚下生成临时平台"
+  tracker:
+    name: "&b追踪器"
+    lore:
+      - "&7右键使用, 指示最近的敌人"
+  trap:
+    name: "&b陷阱"
+    lore:
+      - "&7右键使用, 在脚下布下伤害陷阱"
+  warp_powder:
+    name: "&b传送粉"
+    lore:
+      - "&7右键使用, 数秒后传送回队伍出生点"
+  auto_tnt:
+    name: "&c自动点燃TNT"
+    lore:
+      - "&7放置后立刻点燃"
+  bridge_egg:
+    name: "&b搭桥蛋"
+    lore:
+      - "&7右键投掷, 自动铺出一条桥"
+  golem:
+    name: "&b铁傀儡"
+    lore:
+      - "&7右键召唤一只帮你战斗的铁傀儡"
+  lucky_block:
+    name: "&b幸运方块"
+    lore:
+      - "&7右键获得随机奖励"
+  popup_tower:
+    name: "&b弹出塔"
+    lore:
+      - "&7右键在脚下升起一座塔"
+  tnt_sheep:
+    name: "&bTNT羊"
+    lore:
+      - "&7右键召唤一只会爆炸的羊"
+  throwable_fireball:
+    name: "&b投掷火球"
+    lore:
+      - "&7右键投掷一颗会爆炸的火球"

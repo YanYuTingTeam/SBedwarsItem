@@ -1,0 +1,347 @@
+# SBedwarsItem 主配置
+# 把 BedwarsRel / ScreamingBedwars / 华雨庭(BedWarsItem) 的原生特殊道具整合到一个插件里
+#
+# 每个道具都可以单独配置:
+#   name       背包里显示的名字(支持 & 颜色代码)
+#   item       背包里显示的物品(材质名, 也支持 1.12 的数字 id, 例如 '351')
+#   item-data  上面物品的 data 值(例如 MONSTER_EGG 用 91 才是刷怪蛋)
+#   enabled    是否启用
+#   version    rel / screaming / hyt, 决定用哪一套行为(每个道具都可以不同)
+#   cooldown   这个道具单独的使用冷却(秒)
+#   options    道具的具体参数(范围 / 方块 / 持续时间 等)
+#
+# 说明: 背包里显示什么(item)和放出来是什么方块(options.block)是分开配置的,
+#       比如救援平台可以配置成"手里是烈焰棒, 放出来是粘液块"。
+
+# 默认版本(每个道具可以单独覆盖)
+#   rel        -> BedwarsRel 版本的道具行为
+#   screaming  -> ScreamingBedwars 版本的道具行为
+#   hyt        -> 华雨庭 BedWarsItem 版本的道具行为(自制 TNT / 火球 / 搭桥蛋 / 防爆玻璃)
+# 下面每个道具都可以单独写 version: rel / screaming / hyt
+mode: rel
+
+# 全局冷却(秒), 每个道具可以用 cooldown: <秒> 单独覆盖
+cooldown: 1
+
+# 提示开关
+# use: false      关闭道具使用时左下角的提示(例如 "已生成救援平台" / "已点燃 TNT")
+# cooldown: false 关闭冷却中的提示
+# 商店购买提示请在 SBedwarsShop 的 config.yml 里用 messages.buy 控制
+# generate: true 打开道具效果提示(已生成/已放出), 默认关闭
+messages:
+  use: true
+  cooldown: true
+  generate: false
+
+# 道具开关 + 版本 + 冷却 + 自定义参数
+#
+# version 说明:
+#   arrow_blocker / protection_wall / rescue_platform / trap / warp_powder
+#       三套都有(rel / screaming / hyt), 可以随便选
+#   magnet_shoe / tracker
+#       只有 rel 版, 写别的会自动回退成 rel
+#   auto_tnt
+#       rel 版没有; screaming 版是 SCB 的自动点燃 TNT; hyt 版是华雨庭的自制 TNT
+#   bridge_egg / throwable_fireball
+#       screaming 版用 SCB 行为; hyt 版用华雨庭的十字桥 / 火球
+#   explosion_proof
+#       只有 hyt 版(防爆玻璃)
+#   golem / lucky_block / popup_tower / tnt_sheep
+#       只有 screaming 版
+#
+# options 说明: 没写的键就用下面的默认值, 想改哪个加哪个即可
+items:
+
+  # ---------------- 通用(多套都有) ----------------
+  arrow_blocker:
+    name: '&b剑气立场'
+    # 手里拿的: 海晶碎片(和 hyt 服一致, 不是盾牌)
+    item: 'PRISMARINE_SHARD'
+    lore:
+      - '&7看似简单的一块碎片'
+    enabled: true
+    version: rel
+    cooldown: 30
+    # 剑气立场: 使用后 duration 秒内免疫箭矢伤害(原版 10 秒), 冷却 30 秒
+    options:
+      # 保护时长(秒)
+      duration: 10
+
+  protection_wall:
+    name: '&e守卫墙'
+    item: 'BRICK'
+    enabled: true
+    version: rel
+    cooldown: 30
+    # 保护墙: 在面朝方向前 distance 格生成 width x height 的墙
+    # rel 默认: 5x3 红砖, 挖不了能炸
+    # hyt 默认: 4x4 砂岩, 能挖能炸(和 BedWarsItem 一样)
+    options:
+      # 墙的宽度(格)
+      width: 5
+      # 墙的高度(格)
+      height: 3
+      # 与玩家的距离(格)
+      distance: 2
+      # 放出来的方块: 可写 BRICK / SANDSTONE / GLASS / WOOL 等材质名
+      block: 'BRICK'
+      # 方块的 data 值(羊毛=颜色 0~15, 其它方块一般填 0)
+      data: 0
+      # 存在秒数, 0 = 一直不消失(默认), 大于 0 才到时间消失
+      duration: 0
+      # 能不能被玩家挖掉(默认 false = 挖不了)
+      can-break: false
+      # 能不能被爆炸炸掉(默认 true = 可以炸)
+      can-explode: true
+      # 出生点保护半径(格): 玩家在出生点附近或墙体有任意一格落在保护范围内时禁止生成; 0 = 关闭检测
+      # 若安装了 SBedwarsAddon 且开启了 spawn_no_build.spawn, 会自动取两者较大值
+      spawn-protect-range: 3.0
+
+  rescue_platform:
+    name: '&e救援平台'
+    # 手里拿的: 烈焰棒(和原版一样)
+    item: 'BLAZE_ROD'
+    enabled: true
+    version: rel
+    cooldown: 20
+    # 救援平台: 在脚下生成平台, 默认 cross 形状(5x5 去掉四角与四边中点 = 17 格)
+    options:
+      # 平台宽度(东西向格数)
+      width: 5
+      # 平台深度(南北向格数)
+      depth: 5
+      # 形状: cross(默认, 5x5 去掉四角与四边中点, 共 17 格) / corner(只去四角, 21 格) / full(整块)
+      shape: 'cross'
+      # 放出来的方块, 默认粘液块(SLIME_BLOCK)
+      block: 'SLIME_BLOCK'
+      # 方块是羊毛/染色玻璃/染色粘土时, 是否染成队伍颜色
+      team-color: true
+      # 四个角各缺一格(原版救援平台就是这样)
+      missing-corner: true
+      # 存在秒数, 0 = 一直不消失(默认), 大于 0 才到时间消失
+      duration: 0
+      # 能不能被玩家挖掉(默认 false = 挖不了)
+      can-break: false
+      # 能不能被爆炸炸掉(默认 true = 可以炸)
+      can-explode: true
+
+  trap:
+    name: '&e陷阱'
+    item: 'STRING'
+    enabled: true
+    version: rel
+    cooldown: 10
+    # 陷阱: 在脚下放一个绊线陷阱, 敌人踩到就受伤 + 缓慢 + 失明(rel 版)
+    options:
+      # 陷阱存在多少秒
+      duration: 60
+      # 触发半径(格)
+      radius: 2.0
+      # 触发伤害
+      damage: 6.0
+      # 缓慢持续秒数
+      slow-seconds: 6
+      # 失明持续秒数
+      blind-seconds: 3
+      # 陷阱方块(默认绊线)
+      block: 'TRIPWIRE'
+      # 放置位置: target = 你正在看的那一格(默认), feet = 脚下
+      place-at: 'target'
+  warp_powder:
+    name: '&e回城卷轴'
+    item: 'SULPHUR'
+    enabled: true
+    # version 可写 rel 或 screaming:
+    #   rel       -> BedwarsRel 原版(手上变取消荧石粉 + 双端 15 层上升粒子圆环 + 跨格移动取消/受伤取消并消耗)
+    #   screaming -> ScreamingBedwars 原版(不替换手上物品 + 每秒粒子 + 任意移动/受伤/丢弃取消不消耗, 传送时扣除)
+    version: rel
+    cooldown: 20
+    # 传送粉: 把玩家传回己方出生点
+    options:
+      # 传送倒计时(秒), 默认 6
+      teleport-time: 6
+      # 是否显示粒子效果
+      show-particles: true
+      # rel 模式粒子类型(默认 FIREWORKS_SPARK)
+      particle: 'FIREWORKS_SPARK'
+      # rel 模式是否用经验等级条显示倒计时: auto(未装 SBedwarsXP 时启用) / true / false
+      use-xp-bar: 'auto'
+
+  # ---------------- 仅 BedwarsRel ----------------
+  magnet_shoe:
+    name: '&e磁力鞋'
+    item: 'IRON_BOOTS'
+    enabled: true
+    version: rel
+    cooldown: 60
+    # 磁力鞋: 一段时间内自动吸附附近的资源
+
+  tracker:
+    name: '&e追踪器'
+    item: 'COMPASS'
+    enabled: true
+    version: rel
+    cooldown: 30
+    # 追踪器: 指向最近的敌人
+
+  # ---------------- ScreamingBedwars / 华雨庭 ----------------
+  auto_tnt:
+    name: '&e自动点燃TNT'
+    item: 'TNT'
+    enabled: true
+    # version 可写 screaming 或 hyt:
+    #   screaming -> 直接生成 SCB 的自动点燃 TNT
+    #   hyt       -> 华雨庭的自制 TNT(下面这些参数只对 hyt 生效)
+    version: screaming
+    cooldown: 10
+    # 自动点燃 TNT: 在面前生成一个会自动爆炸的 TNT
+    options:
+      # 引信(游戏刻, 20 刻 = 1 秒), 默认 10 刻
+      fuse-ticks: 10
+      # 爆炸威力(范围), 默认 4.0, 越大炸得越大越疼
+      power: 4.0
+      # 是否炸掉/破坏地形方块, 默认 true; 改成 false 只伤人炸不坏方块
+      block-breaking: true
+      # 固定伤害: 大于 0 时, 被炸到的玩家固定扣这么多血(默认 0 = 用原版爆炸伤害)
+      damage: 0
+      # 秒杀距离: 在这个距离内直接炸死(默认 0 = 不秒杀)
+      kill-distance: 0
+      # 是否伤害放出 TNT 的自己, 默认 false = 不伤自己
+      damage-self: false
+      # 是否伤害队友, 默认 false = 不伤队友
+      same-team-damage: false
+
+  bridge_egg:
+    name: '&e搭桥蛋'
+    item: 'EGG'
+    enabled: true
+    # version 可写 screaming 或 hyt:
+    #   screaming -> SCB 的直线桥
+    #   hyt       -> 华雨庭的十字桥(每走一段铺 5 格十字)
+    version: screaming
+    cooldown: 10
+    # 搭桥蛋: 扔出后沿路铺一条桥
+    options:
+      # hyt 版: 铺桥用的方块
+      block: 'SANDSTONE'
+      # hyt 版: 方块的 data 值
+      data: 0
+      # hyt 版: 每走多少格铺一次
+      step: 2.0
+      # hyt 版: 离扔蛋的人多近开始铺(防止糊自己一脸)
+      min-distance: 2.0
+      # hyt 版: 最多铺多少块(防止刷屏/卡服)
+      max-blocks: 100
+
+  explosion_proof:
+    name: '&e防爆玻璃'
+    item: 'GLASS'
+    enabled: true
+    # 只有 hyt 版
+    version: hyt
+    cooldown: 20
+    # 防爆玻璃: 在准星指着的方块上方放一块玻璃, 能挖但炸不掉
+    options:
+      # 放出来的方块
+      block: 'GLASS'
+      # 方块的 data 值
+      data: 0
+      # 放置距离(格)
+      distance: 6
+      # 是否让所有玻璃都免疫爆炸(和原版 BedWarsItem 一样)
+      all-glass: true
+
+  golem:
+    name: '&e铁傀儡'
+    item: 'IRON_BLOCK'
+    enabled: true
+    version: screaming
+    cooldown: 120
+    # 铁傀儡: 召唤一个帮自己打人的铁傀儡
+
+  lucky_block:
+    name: '&e幸运方块'
+    item: 'SPONGE'
+    enabled: true
+    version: screaming
+    cooldown: 10
+    # 幸运方块: 随机给资源
+
+  popup_tower:
+    name: '&e弹出塔'
+    item: 'SANDSTONE'
+    enabled: true
+    version: screaming
+    cooldown: 60
+    # 速建塔: 在脚下瞬间立起一座塔
+
+  tnt_sheep:
+    name: '&eTNT羊'
+    item: 'MONSTER_EGG'
+    item-data: 91
+    enabled: true
+    version: screaming
+    cooldown: 30
+    # TNT 羊: 召唤队伍颜色的羊, 羊身上驮着 TNT 追敌人, 爆炸后羊消失不掉落
+    options:
+      # 引信秒数
+      fuse-seconds: 8
+      # 爆炸威力(等于 TNT 的 yield)
+      damage: 4.0
+      # 固定爆炸伤害(0 = 走原版按威力计算的爆炸伤害)
+      fixed-damage: 0.0
+      # 追赶速度(格/秒)
+      speed: 6.0
+      # 索敌范围(格)
+      follow-range: 32
+      # 羊是否染成队伍颜色
+      team-color: true
+      # 羊是否无敌(默认 true: 玩家打不死; 设成 false 就能被打死)
+      invulnerable: true
+      # 是否给羊装上原版追人 AI(装不上会自动退回传送式追赶)
+      use-ai: true
+      # 多少 tick 重新索敌一次
+      ai-retarget-ticks: 10
+      # 撞墙时是否向上抬一格找路
+      fallback-teleport: true
+      # 爆炸是否伤害放出羊的玩家
+      damage-self: false
+      # 爆炸是否伤害自己队友
+      same-team-damage: false
+      # 距爆炸点多少格内直接秒杀(0 = 关闭, 只按原版伤害)
+      kill-distance: 0
+      # 爆炸是否炸坏地形里的方块
+      block-breaking: true
+
+  throwable_fireball:
+    name: '&e投掷火球'
+    item: 'FIREBALL'
+    enabled: true
+    # version 可写 screaming 或 hyt
+    version: screaming
+    cooldown: 10
+    # 可投掷火球: 右键扔出一颗会点燃的火球
+    options:
+      # hyt 版: 爆炸威力
+      yield: 2.0
+      # hyt 版: 火球速度
+      velocity: 1.5
+      # hyt 版: 固定伤害(0 = 用原版爆炸伤害)
+      damage: 0
+      # hyt 版: 是否伤害自己
+      damage-self: false
+      # hyt 版: 是否伤害队友
+      same-team-damage: false
+      # hyt 版: 是否炸坏地形
+      block-breaking: false
+      # hyt 版: 是否点火
+      incendiary: false
+
+# 调试模式: 使用时在控制台打印信息(也会打印 /sbwitem give 的结果)
+debug: false
+# 兼容老 BedwarsItem 的两个刷怪指令
+#   /spawnzombies [地图]     在每队出生点附近刷僵尸(朝地图中心偏移 3 格)
+#   /spawnpigzombies [地图]  在地图区域中心刷僵尸猪人
+mobs:
+  zombie-count: 2
+  pig-zombie-count: 3

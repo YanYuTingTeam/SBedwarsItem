@@ -1,0 +1,24 @@
+name: SBedwarsItem
+main: cn.mcyyt.sbedwarsitem.Main
+version: ${version}
+authors: [NanChi765]
+description: Item Addon for ScreamingBedwars - Visit mc.mcyyt.cn for more info
+website: mc.mcyyt.cn
+softdepend: [BedWars, SBedwarsAddon, SBedwarsXP, SBedwarsShop]
+
+commands:
+  sbwitem:
+    description: SBedwarsItem main command
+    usage: /sbwitem help
+    aliases: [sbi, sbitem, bedwarsitem, bwitem]
+
+  spawnzombies:
+    description: 在每队出生点附近刷僵尸
+    usage: /spawnzombies [地图名]
+  spawnpigzombies:
+    description: 在地图中心刷僵尸猪人
+    usage: /spawnpigzombies [地图名]
+permissions:
+  sbedwarsitem.admin:
+    description: SBedwarsItem admin command
+    default: op
