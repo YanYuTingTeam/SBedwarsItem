@@ -49,13 +49,6 @@ public class ItemListener implements Listener {
         if (stack == null || stack.getType() == Material.AIR) {
             return;
         }
-        // BedwarsRel 传送粉取消用荧石粉: 右键取消传送并归还物品
-        if (WarpPowderItem.isCancelItem(stack)) {
-            if (WarpPowderItem.cancelSession(event.getPlayer().getUniqueId(), false, true)) {
-                event.setCancelled(true);
-            }
-            return;
-        }
         if (ItemStackFactory.readId(stack) == null) {
             return;
         }
@@ -222,7 +215,7 @@ public class ItemListener implements Listener {
     }
 
     /* ------------------------------------------------------------------ */
-    /* 传送粉 (rel / screaming) 打断与保护事件                              */
+    /* 传送粉 (rel / screaming) 打断事件                                    */
     /* ------------------------------------------------------------------ */
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -231,14 +224,14 @@ public class ItemListener implements Listener {
             return;
         }
         Player player = event.getPlayer();
-        // rel 版: 跨方块移动才打断, 归还物品
+        // rel 版: 跨方块移动直接打断(物品已销毁, 不退还)
         if (WarpPowderItem.hasActive(player.getUniqueId())) {
             if (!event.getFrom().getBlock().equals(event.getTo().getBlock())) {
-                WarpPowderItem.cancelSession(player.getUniqueId(), false, true);
+                WarpPowderItem.cancelSession(player.getUniqueId(), true);
             }
             return;
         }
-        // screaming 版: 任意坐标变化即打断(转视角不打断), 不消耗物品
+        // screaming 版: 任意坐标变化即打断(转视角不打断, 物品已销毁不退还)
         if (ScreamingWarpPowderItem.hasActive(player.getUniqueId())) {
             if (event.getFrom().getX() != event.getTo().getX()
                     || event.getFrom().getY() != event.getTo().getY()
@@ -254,63 +247,10 @@ public class ItemListener implements Listener {
             return;
         }
         Player player = (Player) event.getEntity();
-        // rel 版: 受伤取消传送且消耗 1 个传送粉(还原 BedwarsRel 原版)
         if (WarpPowderItem.hasActive(player.getUniqueId())) {
-            WarpPowderItem.cancelSession(player.getUniqueId(), true, true);
+            WarpPowderItem.cancelSession(player.getUniqueId(), true);
         }
-        // screaming 版: 受伤取消传送但不消耗物品
         if (ScreamingWarpPowderItem.hasActive(player.getUniqueId())) {
-            ScreamingWarpPowderItem.cancelSession(player.getUniqueId(), true);
-        }
-    }
-
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onWarpDrop(PlayerDropItemEvent event) {
-        Player player = event.getPlayer();
-        ItemStack dropped = event.getItemDrop().getItemStack();
-        if (WarpPowderItem.isCancelItem(dropped)) {
-            event.setCancelled(true);
-            return;
-        }
-        if (ScreamingWarpPowderItem.hasActive(player.getUniqueId())
-                && "warp_powder".equalsIgnoreCase(ItemStackFactory.readId(dropped))) {
-            ScreamingWarpPowderItem.cancelSession(player.getUniqueId(), true);
-        }
-    }
-
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onWarpInventoryClick(InventoryClickEvent event) {
-        if (!(event.getWhoClicked() instanceof Player)) {
-            return;
-        }
-        Player player = (Player) event.getWhoClicked();
-        ItemStack current = event.getCurrentItem();
-        ItemStack cursor = event.getCursor();
-        if (WarpPowderItem.isCancelItem(current) || WarpPowderItem.isCancelItem(cursor)) {
-            event.setCancelled(true);
-            return;
-        }
-        if (ScreamingWarpPowderItem.hasActive(player.getUniqueId())
-                && current != null
-                && "warp_powder".equalsIgnoreCase(ItemStackFactory.readId(current))) {
-            ScreamingWarpPowderItem.cancelSession(player.getUniqueId(), true);
-        }
-    }
-
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onWarpInventoryDrag(InventoryDragEvent event) {
-        if (!(event.getWhoClicked() instanceof Player)) {
-            return;
-        }
-        Player player = (Player) event.getWhoClicked();
-        ItemStack oldCursor = event.getOldCursor();
-        if (WarpPowderItem.isCancelItem(oldCursor)) {
-            event.setCancelled(true);
-            return;
-        }
-        if (ScreamingWarpPowderItem.hasActive(player.getUniqueId())
-                && oldCursor != null
-                && "warp_powder".equalsIgnoreCase(ItemStackFactory.readId(oldCursor))) {
             ScreamingWarpPowderItem.cancelSession(player.getUniqueId(), true);
         }
     }
@@ -318,14 +258,25 @@ public class ItemListener implements Listener {
     @EventHandler
     public void onPlayerDeath(PlayerDeathEvent event) {
         Player player = event.getEntity();
-        WarpPowderItem.cancelSession(player.getUniqueId(), false, false);
+        WarpPowderItem.cancelSession(player.getUniqueId(), false);
         ScreamingWarpPowderItem.cancelSession(player.getUniqueId(), false);
+    }
+
+    @EventHandler
+    public void onGameEnd(org.screamingsandals.bedwars.api.events.BedwarsGameEndEvent event) {
+        if (event == null || event.getGame() == null) {
+            return;
+        }
+        int cleared = PlacedBlocks.clearWorld(event.getGame().getGameWorld());
+        if (cleared > 0) {
+            Util.debug("游戏 " + event.getGame().getName() + " 结束, 已清理插件放置方块: " + cleared);
+        }
     }
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();
-        WarpPowderItem.cancelSession(player.getUniqueId(), false, false);
+        WarpPowderItem.cancelSession(player.getUniqueId(), false);
         ScreamingWarpPowderItem.cancelSession(player.getUniqueId(), false);
         Items.clearCooldown(player);
         Util.debug("清理玩家冷却: " + player.getName());

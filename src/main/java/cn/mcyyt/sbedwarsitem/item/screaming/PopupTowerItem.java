@@ -60,6 +60,13 @@ public class PopupTowerItem extends AbstractItem {
                         }
                         if (place(block, Material.SANDSTONE)) {
                             placed.add(block);
+                            cn.mcyyt.sbedwarsitem.util.PlacedBlocks.add(block, true, true);
+                            try {
+                                if (game.getRegion() != null) {
+                                    game.getRegion().addBuiltDuringGame(block.getLocation());
+                                }
+                            } catch (Throwable ignored) {
+                            }
                         }
                     }
                 }

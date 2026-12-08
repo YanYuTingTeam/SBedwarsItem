@@ -20,12 +20,12 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * ScreamingBedwars 原版风格的传送粉 (version: screaming):
+ * ScreamingBedwars 风格的传送粉 / 回城卷轴 (version: screaming):
  * - 必须站在方块上(脚下不是空气)才能激活
- * - 不替换手上物品(保留在背包中, 传送成功那一刻才扣除 1 个)
+ * - 右键激活后物品直接消耗消失
  * - 每秒(20 tick)在玩家位置播放粒子效果并倒计时
- * - 任何坐标移动 / 受到伤害 / 丢弃或移动背包中的传送粉均取消传送(不消耗物品)
- * - 倒计时结束扣除 1 个传送粉并传送回队伍出生点
+ * - 任意坐标移动或受到伤害直接打断传送(物品已销毁, 不退还)
+ * - 保持不动则倒计时结束后正常传送回队伍出生点
  */
 public class ScreamingWarpPowderItem extends AbstractItem {
 
@@ -62,6 +62,9 @@ public class ScreamingWarpPowderItem extends AbstractItem {
 
             final int teleportTime = Math.max(1, Config.optionInt(id, "teleport-time", 6));
             final boolean showParticles = Config.optionBool(id, "show-particles", true);
+
+            // 右键后物品直接消耗消失
+            consumeFromEitherHand(player);
 
             final ScreamingSession session = new ScreamingSession(player.getUniqueId(), game.getName(), teleportTime);
             ACTIVE.put(player.getUniqueId(), session);
@@ -108,6 +111,34 @@ public class ScreamingWarpPowderItem extends AbstractItem {
         }
     }
 
+    private void consumeFromEitherHand(Player player) {
+        ItemStack mainHand = player.getInventory().getItemInMainHand();
+        if (mainHand != null && id.equalsIgnoreCase(ItemStackFactory.readId(mainHand))) {
+            int next = mainHand.getAmount() - 1;
+            if (next <= 0) {
+                player.getInventory().setItemInMainHand(null);
+            } else {
+                mainHand.setAmount(next);
+                player.getInventory().setItemInMainHand(mainHand);
+            }
+            player.updateInventory();
+            return;
+        }
+        ItemStack offHand = player.getInventory().getItemInOffHand();
+        if (offHand != null && id.equalsIgnoreCase(ItemStackFactory.readId(offHand))) {
+            int next = offHand.getAmount() - 1;
+            if (next <= 0) {
+                player.getInventory().setItemInOffHand(null);
+            } else {
+                offHand.setAmount(next);
+                player.getInventory().setItemInOffHand(offHand);
+            }
+            player.updateInventory();
+            return;
+        }
+        consume(player);
+    }
+
     private void completeSession(Player player, Game game, ScreamingSession session) {
         if (session.cancelled) {
             return;
@@ -123,46 +154,10 @@ public class ScreamingWarpPowderItem extends AbstractItem {
             Util.msg(player, "&c传送失败: 找不到队伍出生点");
             return;
         }
-        if (!consumeOneWarpPowder(player)) {
-            Util.msg(player, "&c传送已取消: 背包中已没有传送粉");
-            return;
-        }
         player.setFallDistance(0.0F);
         player.teleport(destination);
         player.playSound(destination, Sound.ENTITY_ENDERMEN_TELEPORT, 1.0F, 1.0F);
         Util.msg(player, "&a已传送回队伍出生点");
-    }
-
-    private boolean consumeOneWarpPowder(Player player) {
-        ItemStack offHand = player.getInventory().getItemInOffHand();
-        if (offHand != null && id.equalsIgnoreCase(ItemStackFactory.readId(offHand))) {
-            int next = offHand.getAmount() - 1;
-            player.getInventory().setItemInOffHand(next <= 0 ? null : setAmount(offHand, next));
-            player.updateInventory();
-            return true;
-        }
-        ItemStack mainHand = player.getInventory().getItemInMainHand();
-        if (mainHand != null && id.equalsIgnoreCase(ItemStackFactory.readId(mainHand))) {
-            int next = mainHand.getAmount() - 1;
-            player.getInventory().setItemInMainHand(next <= 0 ? null : setAmount(mainHand, next));
-            player.updateInventory();
-            return true;
-        }
-        for (int i = 0; i < player.getInventory().getSize(); i++) {
-            ItemStack stack = player.getInventory().getItem(i);
-            if (stack != null && id.equalsIgnoreCase(ItemStackFactory.readId(stack))) {
-                int next = stack.getAmount() - 1;
-                player.getInventory().setItem(i, next <= 0 ? null : setAmount(stack, next));
-                player.updateInventory();
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static ItemStack setAmount(ItemStack stack, int amount) {
-        stack.setAmount(amount);
-        return stack;
     }
 
     public static boolean hasActive(UUID playerId) {

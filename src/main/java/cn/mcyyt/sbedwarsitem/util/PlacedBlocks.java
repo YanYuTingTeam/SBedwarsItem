@@ -62,6 +62,46 @@ public final class PlacedBlocks {
     }
 
     /**
+     * 对局结束时清理指定世界内由本插件放置的所有方块(守卫墙/救援平台/搭桥蛋/防爆玻璃/陷阱/弹出塔),
+     * 防止在 bungee.serverRestart: false (单服多局不重启)模式下残留到下一局.
+     */
+    public static int clearWorld(org.bukkit.World world) {
+        if (world == null) {
+            return 0;
+        }
+        String prefix = world.getName() + ":";
+        int cleared = 0;
+        java.util.Iterator<Map.Entry<String, Entry>> it = BLOCKS.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<String, Entry> entry = it.next();
+            String key = entry.getKey();
+            if (!key.startsWith(prefix)) {
+                continue;
+            }
+            it.remove();
+            String[] parts = key.split(":");
+            if (parts.length != 4) {
+                continue;
+            }
+            try {
+                int x = Integer.parseInt(parts[1]);
+                int y = Integer.parseInt(parts[2]);
+                int z = Integer.parseInt(parts[3]);
+                if (!world.isChunkLoaded(x >> 4, z >> 4)) {
+                    world.loadChunk(x >> 4, z >> 4, false);
+                }
+                Block block = world.getBlockAt(x, y, z);
+                if (block.getType() != org.bukkit.Material.AIR) {
+                    block.setType(org.bukkit.Material.AIR, false);
+                }
+                cleared++;
+            } catch (Throwable ignored) {
+            }
+        }
+        return cleared;
+    }
+
+    /**
      * 取某个位置附近由本插件放置的方块.
      * 爆炸时用到: 砖头/砂岩抗爆值很高, 原版爆炸不会把它们算进 blockList,
      * 所以需要我们自己把它们补进去, 否则守卫墙永远炸不掉.

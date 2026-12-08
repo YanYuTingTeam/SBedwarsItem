@@ -152,10 +152,10 @@ items:
     item: 'SULPHUR'
     enabled: true
     # version 可写 rel 或 screaming:
-    #   rel       -> BedwarsRel 原版(手上变取消荧石粉 + 双端 15 层上升粒子圆环 + 跨格移动取消/受伤取消并消耗)
-    #   screaming -> ScreamingBedwars 原版(不替换手上物品 + 每秒粒子 + 任意移动/受伤/丢弃取消不消耗, 传送时扣除)
+    #   rel       -> 右键立即消耗 + 双端 15 层上升粒子圆环 + 跨格移动/受伤直接取消不退还
+    #   screaming -> 右键立即消耗 + 每秒粒子 + 任意移动/受伤直接取消不退还
     version: rel
-    cooldown: 20
+    cooldown: 0
     # 传送粉: 把玩家传回己方出生点
     options:
       # 传送倒计时(秒), 默认 6

@@ -128,6 +128,12 @@ public class ProtectionWallItem extends AbstractItem {
                 }
                 placed++;
                 PlacedBlocks.add(target, canBreak, canExplode);
+                try {
+                    if (game != null && game.getRegion() != null) {
+                        game.getRegion().addBuiltDuringGame(target.getLocation());
+                    }
+                } catch (Throwable ignored) {
+                }
                 if (duration > 0) {
                     clearLater(target, blockMaterial, duration * 20L);
                 }
